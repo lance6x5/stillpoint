@@ -1,0 +1,13 @@
+# Shareable zips and build output
+dist/
+
+# Local HTTPS certificates and keys (never share)
+.cert/
+
+# Browser test profiles (throwaway)
+*-test-*/
+.chrome-profile*/
+
+# Node and editor folders
+node_modules/
+.vscode/

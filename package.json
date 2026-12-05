@@ -1,0 +1,14 @@
+{
+  "name": "stillpoint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stillpoint: a focus timer with tasks, session stats and gentle progress tracking.",
+  "license": "UNLICENSED",
+  "author": "Silverlight DevTech",
+  "scripts": {
+    "serve": "node scripts/serve.mjs --open",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "typecheck": "node scripts/typecheck.mjs"
+  }
+}

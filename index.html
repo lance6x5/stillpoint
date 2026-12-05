@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- Stillpoint · © 2026 Silverlight DevTech. All rights reserved. -->
+<html lang="en" data-theme="light" data-phase="work">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="description" content="Stillpoint: a calm focus timer with tasks, session stats and gentle progress tracking. Works offline.">
+  <meta name="theme-color" content="#5b4bd6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0d1f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <title>Stillpoint</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" /><circle cx="16" cy="16" r="4" /></svg>
+      <div>
+        <p class="brand-name">Stillpoint</p>
+        <p class="brand-tag">Focus, one breath at a time.</p>
+      </div>
+    </div>
+    <nav class="top-actions" aria-label="App">
+      <button type="button" class="btn ghost" id="btn-settings" aria-haspopup="dialog">Settings</button>
+      <button type="button" class="btn ghost icon" id="btn-help" aria-label="Keyboard shortcuts" aria-haspopup="dialog">?</button>
+      <button type="button" class="btn ghost" id="theme" aria-pressed="false">Dark mode</button>
+    </nav>
+  </header>
+
+  <main class="layout" id="main">
+    <section class="card timer-card" aria-labelledby="timer-heading">
+      <h1 class="visually-hidden">Stillpoint</h1>
+      <h2 class="card-title" id="timer-heading">Timer</h2>
+      <p class="phase-label" id="phase-label" aria-live="polite">Focus</p>
+      <div class="ring-wrap" id="ring-wrap">
+        <div class="orb" aria-hidden="true"></div>
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-track" cx="100" cy="100" r="90" />
+          <circle class="ring-bar" cx="100" cy="100" r="90" transform="rotate(-90 100 100)" />
+        </svg>
+        <div class="ring-center">
+          <span class="clock" id="clock" role="timer" aria-label="Time left">25:00</span>
+          <span class="ring-sub" id="ring-sub">Ready when you are</span>
+        </div>
+        <div class="check" id="check" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M18 33 l9 9 l19 -20" /></svg>
+        </div>
+        <span class="burst" id="burst" aria-hidden="true"></span>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn primary" id="btn-primary">Start</button>
+        <button type="button" class="btn" id="btn-skip">Skip</button>
+        <button type="button" class="btn" id="btn-reset">Reset</button>
+        <button type="button" class="btn" id="btn-focus" aria-haspopup="dialog">Focus mode</button>
+      </div>
+      <div class="presets" role="group" aria-label="Timer preset">
+        <button type="button" class="chip" data-preset="25-5" aria-pressed="false">25 / 5</button>
+        <button type="button" class="chip" data-preset="50-10" aria-pressed="false">50 / 10</button>
+        <button type="button" class="chip" data-preset="90-20" aria-pressed="false">90 / 20</button>
+        <button type="button" class="chip" data-preset="custom" aria-pressed="false">Custom</button>
+      </div>
+      <p class="hint">Space starts or pauses. Press ? for all shortcuts.</p>
+    </section>
+
+    <section class="card tasks-card" aria-labelledby="tasks-heading">
+      <h2 class="card-title" id="tasks-heading">Tasks</h2>
+      <p class="muted">Pick a task, then start a session. Each finished session counts toward it.</p>
+      <form class="task-form" id="task-form">
+        <div class="field grow">
+          <label for="task-title">Task</label>
+          <input id="task-title" name="title" type="text" maxlength="120" autocomplete="off" placeholder="What are you working on?" required>
+        </div>
+        <div class="field narrow">
+          <label for="task-estimate">Sessions</label>
+          <input id="task-estimate" name="estimate" type="number" min="0" max="20" step="1" value="1" inputmode="numeric">
+        </div>
+        <button type="submit" class="btn primary" id="task-add">Add task</button>
+      </form>
+      <ol class="task-list" id="task-list" aria-label="Your tasks">
+        <li class="skeleton-row" aria-hidden="true"></li>
+        <li class="skeleton-row" aria-hidden="true"></li>
+        <li class="skeleton-row" aria-hidden="true"></li>
+      </ol>
+      <div class="empty" id="tasks-empty" hidden>
+        <p class="empty-title">No tasks yet</p>
+        <p class="muted">Add one above to plan your sessions. You can also focus without a task.</p>
+      </div>
+    </section>
+
+    <section class="card stats-card" aria-labelledby="stats-heading">
+      <h2 class="card-title" id="stats-heading">Progress</h2>
+      <dl class="counters">
+        <div class="counter"><dt>Sessions today</dt><dd id="stat-today" data-value="0">0</dd></div>
+        <div class="counter"><dt>Sessions this week</dt><dd id="stat-week" data-value="0">0</dd></div>
+        <div class="counter"><dt>Focus today</dt><dd id="stat-focus-today" data-value="0">0 min</dd></div>
+        <div class="counter"><dt>Focus this week</dt><dd id="stat-focus-week" data-value="0">0 min</dd></div>
+      </dl>
+      <p class="streak" id="streak"><span class="streak-now" id="stat-streak">0</span> day streak <span class="muted">· best <span id="stat-best">0</span></span></p>
+      <h3 class="sub-title">Last 14 days</h3>
+      <ol class="bars" id="chart" aria-label="Sessions per day, last 14 days"></ol>
+      <p class="muted chart-empty" id="chart-empty" hidden>Finish a session and your chart starts here.</p>
+    </section>
+
+    <section class="card log-card" aria-labelledby="log-heading">
+      <h2 class="card-title" id="log-heading">Recent sessions</h2>
+      <ol class="log" id="log"></ol>
+      <div class="empty" id="log-empty" hidden>
+        <p class="empty-title">No sessions yet</p>
+        <p class="muted">Completed focus sessions are listed here, newest first.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="muted">Stays on this device. No account, no network.</p>
+  </footer>
+
+  <section class="focus" id="focus" role="dialog" aria-modal="true" aria-label="Focus mode" hidden>
+    <p class="phase-label" id="focus-phase">Focus</p>
+    <div class="ring-wrap big" id="focus-ring-wrap">
+      <div class="orb" aria-hidden="true"></div>
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-track" cx="100" cy="100" r="90" />
+        <circle class="ring-bar" cx="100" cy="100" r="90" transform="rotate(-90 100 100)" />
+      </svg>
+      <div class="ring-center">
+        <span class="clock" id="focus-clock">25:00</span>
+        <span class="ring-sub" id="focus-sub">Ready when you are</span>
+      </div>
+      <div class="check" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M18 33 l9 9 l19 -20" /></svg>
+      </div>
+      <span class="burst" aria-hidden="true"></span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn primary" id="focus-primary">Start</button>
+      <button type="button" class="btn" id="focus-skip">Skip</button>
+      <button type="button" class="btn" id="focus-exit">Exit focus mode</button>
+    </div>
+  </section>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="help-title">Keyboard shortcuts</h2>
+      <dl class="keys">
+        <div><dt><kbd>Space</kbd></dt><dd>Start, pause or resume</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Reset the current session</dd></div>
+        <div><dt><kbd>S</kbd></dt><dd>Skip to the next phase</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Focus mode on or off</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Leave focus mode or close a dialog</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+      </dl>
+      <p class="muted">Shortcuts pause while you type in a text box. Tasks can be moved with the arrow buttons or by dragging the grip.</p>
+      <div class="dialog-actions"><button type="submit" class="btn primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" class="dialog-body">
+      <h2 id="settings-title">Settings</h2>
+      <fieldset class="fields">
+        <legend>Session lengths (minutes)</legend>
+        <div class="field"><label for="set-work">Focus</label><input id="set-work" type="number" min="1" max="240" step="1" required></div>
+        <div class="field"><label for="set-break">Short break</label><input id="set-break" type="number" min="1" max="120" step="1" required></div>
+        <div class="field"><label for="set-long">Long break</label><input id="set-long" type="number" min="1" max="120" step="1" required></div>
+        <div class="field"><label for="set-every">Long break after</label><input id="set-every" type="number" min="1" max="12" step="1" required><span class="unit">sessions</span></div>
+      </fieldset>
+      <fieldset class="fields toggles">
+        <legend>Behaviour</legend>
+        <label class="check-row"><input id="set-auto" type="checkbox"> Start the next phase automatically</label>
+        <label class="check-row"><input id="set-sound" type="checkbox"> Soft chime when a phase ends</label>
+        <label class="check-row"><input id="set-notify" type="checkbox"> Notify me when the tab is in the background</label>
+        <p class="muted small" id="notify-state"></p>
+        <button type="button" class="btn" id="set-notify-allow" hidden>Allow notifications</button>
+      </fieldset>
+      <fieldset class="fields danger">
+        <legend>Data</legend>
+        <p class="muted small">Tasks, sessions and settings are stored only in this browser.</p>
+        <button type="button" class="btn danger-btn" id="set-erase">Erase all data</button>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="set-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="set-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <p class="visually-hidden" id="live" aria-live="polite"></p>
+
+  <script type="module" src="src/app/main.js"></script>
+</body>
+</html>
