@@ -1,6 +1,6 @@
 {
   "name": "stillpoint",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Stillpoint: a focus timer with tasks, session stats and gentle progress tracking.",

@@ -2,7 +2,7 @@
 // Service worker: caches the app shell so Stillpoint works offline after the
 // first visit. Network first, cache as the fallback, so updates arrive as soon
 // as the device is online.
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = `stillpoint-${VERSION}`;
 const SHELL = [
   "./",
