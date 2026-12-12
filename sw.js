@@ -2,7 +2,7 @@
 // Service worker: caches the app shell so Stillpoint works offline after the
 // first visit. Network first, cache as the fallback, so updates arrive as soon
 // as the device is online.
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = `stillpoint-${VERSION}`;
 const SHELL = [
   "./",
@@ -10,6 +10,10 @@ const SHELL = [
   "./manifest.webmanifest",
   "./icon.svg",
   "./styles/app.css",
+  "./fonts/lora-latin-wght-normal.woff2",
+  "./fonts/lora-latin-400-italic.woff2",
+  "./fonts/raleway-latin-500-normal.woff2",
+  "./fonts/raleway-latin-600-normal.woff2",
   "./src/app/main.js",
   "./src/app/dom.js",
   "./src/app/effects.js",

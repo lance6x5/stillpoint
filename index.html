@@ -1,63 +1,93 @@
 <!doctype html>
 <!-- Stillpoint · © 2026 Silverlight DevTech. All rights reserved. -->
-<html lang="en" data-theme="light" data-phase="work">
+<html lang="en" data-theme="light" data-phase="work" data-status="idle">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="description" content="Stillpoint: a calm focus timer with tasks, session stats and gentle progress tracking. Works offline.">
-  <meta name="theme-color" content="#5b4bd6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f0d1f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2eee3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101813" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <title>Stillpoint</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/raleway-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/app.css">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"></div>
+  <!-- Icons: one stroke family, 24 px grid, 1.7 px round strokes. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.2 5.6c0-.9 1-1.4 1.7-.9l8.6 5.9c.7.5.7 1.4 0 1.9l-8.6 5.9c-.7.5-1.7 0-1.7-.9z" /></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13" /></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5.5 6.2c0-.7.8-1.1 1.3-.7l7 5.8c.4.4.4 1 0 1.4l-7 5.8c-.5.4-1.3 0-1.3-.7zM18 5.5v13" /></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.8 12.5a7.3 7.3 0 1 0 2.3-5.6M4.6 4.5v3.9h3.9" /></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M2.8 12c3.4-5.6 15-5.6 18.4 0-3.4 5.6-15 5.6-18.4 0z" /><circle cx="12" cy="12" r="2.6" /></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4.8h3.6c.9 0 1.6.7 1.6 1.6v11.2c0 .9-.7 1.6-1.6 1.6H14M10.2 8l-4 4 4 4M6.4 12h9" /></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h3.4M11.4 7H20M4 12h9M17 12h3M4 17h1.6M9.6 17H20" /><circle cx="9.4" cy="7" r="2" /><circle cx="15" cy="12" r="2" /><circle cx="7.6" cy="17" r="2" /></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" /><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .8-1 1.5v.4M12 16.9v.1" /></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.6A7.9 7.9 0 1 1 9.4 4.4a6.3 6.3 0 0 0 10.2 10.2z" /></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8" /><path d="M12 3.2v1.9M12 18.9v1.9M3.2 12h1.9M18.9 12h1.9M5.8 5.8l1.3 1.3M16.9 16.9l1.3 1.3M5.8 18.2l1.3-1.3M16.9 7.1l1.3-1.3" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" /></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path class="dots" d="M9 6.5h0M15 6.5h0M9 12h0M15 12h0M9 17.5h0M15 17.5h0" /></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 18.5v-13M6.5 11 12 5.5l5.5 5.5" /></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5.5v13M6.5 13l5.5 5.5 5.5-5.5" /></symbol>
+    <symbol id="i-rename" viewBox="0 0 24 24"><path d="M4.6 19.4l1-4.3 9.6-9.6a2.1 2.1 0 0 1 3 3l-9.6 9.6zM13.6 7.1l3 3" /></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4.8 7h14.4M9.6 7V5.2h4.8V7M6.9 7l.9 11.4c.1.9.8 1.6 1.7 1.6h5c.9 0 1.6-.7 1.7-1.6L17.1 7" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.6l4.2 4.2 8.8-9.4" /></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20.5v-8.2M12 12.3c0-4.1 2.8-6.8 7-6.8 0 4.1-2.8 6.8-7 6.8zM12 14.6c0-3.2-2.2-5.4-5.6-5.4 0 3.2 2.2 5.4 5.6 5.4z" /></symbol>
+  </svg>
 
   <header class="top">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" /><circle cx="16" cy="16" r="4" /></svg>
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path class="brand-ripple" d="M5.2 21.4c-.4-7.6 6.2-14.6 14.6-15 8.6-.4 15.4 5.8 15 13.8-.3 7.9-6.9 14.2-15.2 14.2-7.8 0-14-5.6-14.4-13z" />
+        <path class="brand-ripple soft" d="M10.4 20.6c-.2-5 4.2-9.2 9.6-9.4 5.5-.2 9.8 3.6 9.6 8.8-.2 5-4.4 9-9.8 9-5 0-9.2-3.6-9.4-8.4z" />
+        <path class="brand-stone" d="M15.8 20.2c0-2.4 2-4.1 4.4-4.1 2.3 0 4 1.6 4 3.8 0 2.4-1.9 4.2-4.3 4.2-2.3 0-4.1-1.6-4.1-3.9z" />
+      </svg>
       <div>
         <p class="brand-name">Stillpoint</p>
         <p class="brand-tag">Focus, one breath at a time.</p>
       </div>
     </div>
     <nav class="top-actions" aria-label="App">
-      <button type="button" class="btn ghost" id="btn-settings" aria-haspopup="dialog">Settings</button>
-      <button type="button" class="btn ghost icon" id="btn-help" aria-label="Keyboard shortcuts" aria-haspopup="dialog">?</button>
-      <button type="button" class="btn ghost" id="theme" aria-pressed="false">Dark mode</button>
+      <button type="button" class="btn ghost" id="btn-settings" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-settings" /></svg><span class="lbl">Settings</span></button>
+      <button type="button" class="btn ghost icon" id="btn-help" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts"><svg class="ico" aria-hidden="true"><use href="#i-help" /></svg></button>
+      <button type="button" class="btn ghost" id="theme" aria-pressed="false"><svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon" /></svg><svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun" /></svg><span class="lbl">Dark mode</span></button>
     </nav>
   </header>
 
   <main class="layout" id="main">
     <section class="card timer-card" aria-labelledby="timer-heading">
       <h1 class="visually-hidden">Stillpoint</h1>
-      <h2 class="card-title" id="timer-heading">Timer</h2>
+      <h2 class="visually-hidden" id="timer-heading">Timer</h2>
       <p class="phase-label" id="phase-label" aria-live="polite">Focus</p>
       <div class="ring-wrap" id="ring-wrap">
-        <div class="orb" aria-hidden="true"></div>
         <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
-          <circle class="ring-track" cx="100" cy="100" r="90" />
-          <circle class="ring-bar" cx="100" cy="100" r="90" transform="rotate(-90 100 100)" />
+          <path class="pond" d="M100 30.61C105.98 31.03 112.03 32.41 117.59 34.35C123.15 36.28 128.4 39.18 133.34 42.25C138.29 45.31 142.87 48.86 147.25 52.75C151.63 56.64 156.02 60.77 159.64 65.57C163.27 70.36 166.85 75.77 168.99 81.51C171.14 87.25 172.45 93.82 172.51 100C172.57 106.18 171.22 112.69 169.34 118.58C167.46 124.47 164.48 130.14 161.22 135.35C157.96 140.55 154.12 145.5 149.8 149.8C145.48 154.1 140.57 158.13 135.3 161.14C130.03 164.15 124.06 166.46 118.18 167.85C112.3 169.24 106.02 169.64 100 169.47C93.98 169.31 87.88 168.39 82.09 166.85C76.29 165.32 70.42 163.2 65.22 160.25C60.01 157.3 54.94 153.48 50.85 149.15C46.75 144.82 43.37 139.53 40.66 134.26C37.95 128.99 36.13 123.24 34.59 117.53C33.04 111.82 31.91 105.99 31.38 100C30.84 94.01 30.49 87.7 31.39 81.62C32.28 75.53 33.93 69.04 36.73 63.47C39.54 57.91 43.67 52.52 48.21 48.21C52.76 43.91 58.41 40.37 64 37.64C69.58 34.9 75.72 32.97 81.73 31.8C87.73 30.63 94.02 30.18 100 30.61Z" />
+          <path class="ripple ripple-far" d="M100 1.8C106.36 1.78 112.9 2.57 119.1 3.98C125.29 5.39 131.43 7.62 137.17 10.26C142.92 12.9 148.42 16.22 153.57 19.83C158.71 23.45 163.57 27.55 168.05 31.95C172.53 36.35 176.74 41.14 180.45 46.24C184.17 51.35 187.59 56.84 190.33 62.58C193.08 68.33 195.41 74.49 196.9 80.73C198.39 86.96 199.26 93.57 199.29 100C199.32 106.43 198.54 113.06 197.06 119.31C195.59 125.55 193.26 131.75 190.45 137.47C187.64 143.18 184.08 148.63 180.23 153.61C176.38 158.59 171.96 163.17 167.34 167.34C162.72 171.5 157.71 175.26 152.51 178.58C147.31 181.91 141.81 184.85 136.15 187.27C130.48 189.69 124.55 191.72 118.52 193.13C112.5 194.54 106.23 195.47 100 195.74C93.77 196.01 87.37 195.7 81.15 194.75C74.94 193.79 68.67 192.2 62.71 190.02C56.76 187.84 50.88 185.01 45.43 181.66C39.99 178.32 34.74 174.35 30.05 169.95C25.37 165.54 21 160.55 17.33 155.24C13.66 149.93 10.45 144.08 8.04 138.09C5.63 132.1 3.86 125.67 2.86 119.32C1.86 112.97 1.63 106.36 2.05 100C2.47 93.64 3.69 87.24 5.37 81.18C7.05 75.11 9.42 69.2 12.12 63.6C14.82 58 18.04 52.65 21.56 47.59C25.07 42.52 28.97 37.7 33.22 33.22C37.46 28.74 42.06 24.47 47.03 20.72C51.99 16.97 57.37 13.48 63.02 10.72C68.67 7.95 74.77 5.62 80.93 4.14C87.1 2.65 93.64 1.83 100 1.8Z" />
+          <path class="ripple ripple-near" d="M100 13.8C105.64 13.89 111.29 14.3 116.87 15.21C122.44 16.12 128.07 17.38 133.45 19.26C138.82 21.14 144.19 23.53 149.11 26.5C154.04 29.46 158.77 33.05 162.97 37.03C167.18 41 171.01 45.56 174.34 50.33C177.67 55.1 180.56 60.31 182.93 65.65C185.31 70.99 187.26 76.66 188.57 82.38C189.88 88.11 190.71 94.11 190.79 100C190.88 105.89 190.32 111.97 189.07 117.72C187.82 123.47 185.79 129.2 183.29 134.5C180.79 139.79 177.55 144.84 174.07 149.49C170.58 154.14 166.57 158.43 162.38 162.38C158.19 166.34 153.67 169.98 148.92 173.22C144.17 176.45 139.14 179.44 133.88 181.8C128.63 184.17 123.04 186.18 117.39 187.42C111.74 188.66 105.78 189.31 100 189.23C94.22 189.16 88.3 188.32 82.7 186.97C77.1 185.63 71.59 183.56 66.38 181.18C61.17 178.79 56.16 175.88 51.44 172.68C46.71 169.48 42.18 165.9 38.03 161.97C33.88 158.04 29.92 153.74 26.52 149.09C23.13 144.45 20.06 139.38 17.66 134.11C15.26 128.84 13.39 123.16 12.15 117.47C10.91 111.79 10.31 105.84 10.23 100C10.15 94.16 10.66 88.21 11.67 82.43C12.69 76.65 14.21 70.84 16.31 65.33C18.4 59.82 21.03 54.34 24.24 49.38C27.46 44.42 31.32 39.65 35.59 35.59C39.87 31.53 44.82 27.93 49.91 25.03C54.99 22.13 60.59 19.9 66.11 18.18C71.63 16.45 77.38 15.41 83.03 14.68C88.68 13.95 94.36 13.71 100 13.8Z" />
+          <path class="wave" d="M100 13.8C105.64 13.89 111.29 14.3 116.87 15.21C122.44 16.12 128.07 17.38 133.45 19.26C138.82 21.14 144.19 23.53 149.11 26.5C154.04 29.46 158.77 33.05 162.97 37.03C167.18 41 171.01 45.56 174.34 50.33C177.67 55.1 180.56 60.31 182.93 65.65C185.31 70.99 187.26 76.66 188.57 82.38C189.88 88.11 190.71 94.11 190.79 100C190.88 105.89 190.32 111.97 189.07 117.72C187.82 123.47 185.79 129.2 183.29 134.5C180.79 139.79 177.55 144.84 174.07 149.49C170.58 154.14 166.57 158.43 162.38 162.38C158.19 166.34 153.67 169.98 148.92 173.22C144.17 176.45 139.14 179.44 133.88 181.8C128.63 184.17 123.04 186.18 117.39 187.42C111.74 188.66 105.78 189.31 100 189.23C94.22 189.16 88.3 188.32 82.7 186.97C77.1 185.63 71.59 183.56 66.38 181.18C61.17 178.79 56.16 175.88 51.44 172.68C46.71 169.48 42.18 165.9 38.03 161.97C33.88 158.04 29.92 153.74 26.52 149.09C23.13 144.45 20.06 139.38 17.66 134.11C15.26 128.84 13.39 123.16 12.15 117.47C10.91 111.79 10.31 105.84 10.23 100C10.15 94.16 10.66 88.21 11.67 82.43C12.69 76.65 14.21 70.84 16.31 65.33C18.4 59.82 21.03 54.34 24.24 49.38C27.46 44.42 31.32 39.65 35.59 35.59C39.87 31.53 44.82 27.93 49.91 25.03C54.99 22.13 60.59 19.9 66.11 18.18C71.63 16.45 77.38 15.41 83.03 14.68C88.68 13.95 94.36 13.71 100 13.8Z" />
+          <path class="ring-track" d="M100 19.82C105.21 19.72 110.57 20.1 115.7 21.09C120.82 22.08 125.97 23.68 130.74 25.78C135.52 27.87 140.12 30.61 144.34 33.65C148.55 36.68 152.45 40.25 156.02 43.98C159.59 47.72 162.84 51.8 165.77 56.06C168.69 60.31 171.37 64.82 173.58 69.52C175.79 74.23 177.74 79.2 179.03 84.28C180.33 89.36 181.2 94.73 181.35 100C181.5 105.27 181.01 110.73 179.93 115.9C178.84 121.06 177.03 126.22 174.83 130.99C172.62 135.77 169.79 140.35 166.7 144.57C163.61 148.78 160.06 152.72 156.29 156.29C152.51 159.85 148.39 163.13 144.06 165.94C139.73 168.75 135.07 171.22 130.3 173.15C125.52 175.07 120.46 176.54 115.41 177.48C110.36 178.42 105.13 178.82 100 178.79C94.87 178.76 89.69 178.21 84.62 177.3C79.56 176.39 74.51 175.06 69.63 173.32C64.75 171.57 59.88 169.45 55.35 166.82C50.82 164.19 46.36 161.1 42.45 157.55C38.55 153.99 34.9 149.87 31.94 145.48C28.98 141.09 26.52 136.16 24.69 131.2C22.85 126.24 21.67 120.93 20.94 115.73C20.21 110.53 20.09 105.2 20.31 100C20.54 94.8 21.22 89.6 22.29 84.54C23.36 79.48 24.81 74.44 26.72 69.65C28.64 64.85 30.99 60.11 33.8 55.77C36.61 51.42 39.93 47.26 43.58 43.58C47.23 39.9 51.38 36.56 55.7 33.7C60.02 30.83 64.72 28.39 69.51 26.4C74.3 24.4 79.35 22.81 84.43 21.72C89.51 20.62 94.79 19.93 100 19.82Z" />
+          <path class="ring-bar" pathLength="565.49" d="M100 19.82C105.21 19.72 110.57 20.1 115.7 21.09C120.82 22.08 125.97 23.68 130.74 25.78C135.52 27.87 140.12 30.61 144.34 33.65C148.55 36.68 152.45 40.25 156.02 43.98C159.59 47.72 162.84 51.8 165.77 56.06C168.69 60.31 171.37 64.82 173.58 69.52C175.79 74.23 177.74 79.2 179.03 84.28C180.33 89.36 181.2 94.73 181.35 100C181.5 105.27 181.01 110.73 179.93 115.9C178.84 121.06 177.03 126.22 174.83 130.99C172.62 135.77 169.79 140.35 166.7 144.57C163.61 148.78 160.06 152.72 156.29 156.29C152.51 159.85 148.39 163.13 144.06 165.94C139.73 168.75 135.07 171.22 130.3 173.15C125.52 175.07 120.46 176.54 115.41 177.48C110.36 178.42 105.13 178.82 100 178.79C94.87 178.76 89.69 178.21 84.62 177.3C79.56 176.39 74.51 175.06 69.63 173.32C64.75 171.57 59.88 169.45 55.35 166.82C50.82 164.19 46.36 161.1 42.45 157.55C38.55 153.99 34.9 149.87 31.94 145.48C28.98 141.09 26.52 136.16 24.69 131.2C22.85 126.24 21.67 120.93 20.94 115.73C20.21 110.53 20.09 105.2 20.31 100C20.54 94.8 21.22 89.6 22.29 84.54C23.36 79.48 24.81 74.44 26.72 69.65C28.64 64.85 30.99 60.11 33.8 55.77C36.61 51.42 39.93 47.26 43.58 43.58C47.23 39.9 51.38 36.56 55.7 33.7C60.02 30.83 64.72 28.39 69.51 26.4C74.3 24.4 79.35 22.81 84.43 21.72C89.51 20.62 94.79 19.93 100 19.82Z" />
+          <path class="ring-bar ring-bar-soft" pathLength="565.49" d="M100 18.32C105.3 18.61 110.63 19.61 115.73 20.91C120.83 22.22 125.82 24.02 130.6 26.13C135.37 28.25 140.02 30.74 144.36 33.61C148.7 36.48 152.88 39.75 156.63 43.37C160.39 46.98 163.87 51.03 166.89 55.3C169.91 59.58 172.57 64.24 174.74 69.04C176.91 73.84 178.7 78.95 179.9 84.11C181.09 89.27 181.85 94.69 181.91 100C181.98 105.31 181.44 110.79 180.29 115.97C179.15 121.15 177.28 126.3 175.05 131.09C172.82 135.88 169.96 140.44 166.89 144.7C163.83 148.96 160.36 152.96 156.65 156.65C152.95 160.35 148.96 163.85 144.68 166.86C140.4 169.88 135.78 172.65 130.97 174.76C126.16 176.87 120.98 178.52 115.82 179.52C110.66 180.53 105.25 180.9 100 180.81C94.75 180.72 89.43 180.03 84.29 178.97C79.15 177.92 74.03 176.42 69.14 174.49C64.25 172.57 59.41 170.24 54.95 167.42C50.49 164.61 46.17 161.31 42.38 157.62C38.59 153.93 35.13 149.71 32.22 145.29C29.31 140.87 26.85 136.02 24.9 131.11C22.95 126.19 21.47 120.99 20.52 115.81C19.57 110.63 19.09 105.25 19.18 100C19.28 94.75 19.93 89.4 21.08 84.3C22.22 79.2 23.99 74.15 26.08 69.38C28.17 64.61 30.78 60.02 33.64 55.66C36.5 51.3 39.7 47.11 43.23 43.23C46.76 39.35 50.61 35.59 54.82 32.38C59.03 29.18 63.67 26.2 68.52 24C73.37 21.79 78.67 20.12 83.92 19.17C89.17 18.22 94.7 18.03 100 18.32Z" />
         </svg>
         <div class="ring-center">
           <span class="clock" id="clock" role="timer" aria-label="Time left">25:00</span>
           <span class="ring-sub" id="ring-sub">Ready when you are</span>
         </div>
         <div class="check" id="check" aria-hidden="true">
-          <svg viewBox="0 0 64 64"><path d="M18 33 l9 9 l19 -20" /></svg>
+          <svg viewBox="0 0 64 64"><path d="M18 33.5c3 2.6 6 5.6 8.6 8.6 5-7.4 11.6-14.6 19-20.4" /></svg>
         </div>
         <span class="burst" id="burst" aria-hidden="true"></span>
       </div>
       <div class="controls">
-        <button type="button" class="btn primary" id="btn-primary">Start</button>
-        <button type="button" class="btn" id="btn-skip">Skip</button>
-        <button type="button" class="btn" id="btn-reset">Reset</button>
-        <button type="button" class="btn" id="btn-focus" aria-haspopup="dialog">Focus mode</button>
+        <button type="button" class="btn primary" id="btn-primary"><svg class="ico ico-play" aria-hidden="true"><use href="#i-play" /></svg><svg class="ico ico-pause" aria-hidden="true"><use href="#i-pause" /></svg><span class="lbl">Start</span></button>
+        <button type="button" class="btn" id="btn-skip"><svg class="ico" aria-hidden="true"><use href="#i-skip" /></svg><span>Skip</span></button>
+        <button type="button" class="btn" id="btn-reset"><svg class="ico" aria-hidden="true"><use href="#i-reset" /></svg><span>Reset</span></button>
+        <button type="button" class="btn" id="btn-focus" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-focus" /></svg><span>Focus mode</span></button>
       </div>
       <div class="presets" role="group" aria-label="Timer preset">
         <button type="button" class="chip" data-preset="25-5" aria-pressed="false">25 / 5</button>
@@ -65,12 +95,13 @@
         <button type="button" class="chip" data-preset="90-20" aria-pressed="false">90 / 20</button>
         <button type="button" class="chip" data-preset="custom" aria-pressed="false">Custom</button>
       </div>
-      <p class="hint">Space starts or pauses. Press ? for all shortcuts.</p>
+      <p class="hint">Space starts or pauses. Press <kbd>?</kbd> for all shortcuts.</p>
     </section>
 
     <section class="card tasks-card" aria-labelledby="tasks-heading">
+      <svg class="sprig" viewBox="0 0 120 120" aria-hidden="true"><path d="M104 112C92 84 74 58 44 34M78 70c-2-12 2-22 12-28 2 12-2 22-12 28zM62 52c-12 0-21-5-26-14 12 0 21 5 26 14zM90 92c-11-3-17-10-19-20 10 3 17 10 19 20zM52 42c-1-10 3-18 11-23 1 10-3 18-11 23z" /></svg>
       <h2 class="card-title" id="tasks-heading">Tasks</h2>
-      <p class="muted">Pick a task, then start a session. Each finished session counts toward it.</p>
+      <p class="muted lede">Pick a task, then start a session. Each finished session counts toward it.</p>
       <form class="task-form" id="task-form">
         <div class="field grow">
           <label for="task-title">Task</label>
@@ -80,7 +111,7 @@
           <label for="task-estimate">Sessions</label>
           <input id="task-estimate" name="estimate" type="number" min="0" max="20" step="1" value="1" inputmode="numeric">
         </div>
-        <button type="submit" class="btn primary" id="task-add">Add task</button>
+        <button type="submit" class="btn primary" id="task-add"><svg class="ico" aria-hidden="true"><use href="#i-plus" /></svg><span>Add task</span></button>
       </form>
       <ol class="task-list" id="task-list" aria-label="Your tasks">
         <li class="skeleton-row" aria-hidden="true"></li>
@@ -88,6 +119,7 @@
         <li class="skeleton-row" aria-hidden="true"></li>
       </ol>
       <div class="empty" id="tasks-empty" hidden>
+        <svg class="empty-art" aria-hidden="true"><use href="#i-sprout" /></svg>
         <p class="empty-title">No tasks yet</p>
         <p class="muted">Add one above to plan your sessions. You can also focus without a task.</p>
       </div>
@@ -101,7 +133,7 @@
         <div class="counter"><dt>Focus today</dt><dd id="stat-focus-today" data-value="0">0 min</dd></div>
         <div class="counter"><dt>Focus this week</dt><dd id="stat-focus-week" data-value="0">0 min</dd></div>
       </dl>
-      <p class="streak" id="streak"><span class="streak-now" id="stat-streak">0</span> day streak <span class="muted">· best <span id="stat-best">0</span></span></p>
+      <p class="streak" id="streak"><svg class="ico" aria-hidden="true"><use href="#i-sprout" /></svg><span><span class="streak-now" id="stat-streak">0</span> day streak <span class="muted">· best <span id="stat-best">0</span></span></span></p>
       <h3 class="sub-title">Last 14 days</h3>
       <ol class="bars" id="chart" aria-label="Sessions per day, last 14 days"></ol>
       <p class="muted chart-empty" id="chart-empty" hidden>Finish a session and your chart starts here.</p>
@@ -124,24 +156,28 @@
   <section class="focus" id="focus" role="dialog" aria-modal="true" aria-label="Focus mode" hidden>
     <p class="phase-label" id="focus-phase">Focus</p>
     <div class="ring-wrap big" id="focus-ring-wrap">
-      <div class="orb" aria-hidden="true"></div>
       <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
-        <circle class="ring-track" cx="100" cy="100" r="90" />
-        <circle class="ring-bar" cx="100" cy="100" r="90" transform="rotate(-90 100 100)" />
-      </svg>
+          <path class="pond" d="M100 30.61C105.98 31.03 112.03 32.41 117.59 34.35C123.15 36.28 128.4 39.18 133.34 42.25C138.29 45.31 142.87 48.86 147.25 52.75C151.63 56.64 156.02 60.77 159.64 65.57C163.27 70.36 166.85 75.77 168.99 81.51C171.14 87.25 172.45 93.82 172.51 100C172.57 106.18 171.22 112.69 169.34 118.58C167.46 124.47 164.48 130.14 161.22 135.35C157.96 140.55 154.12 145.5 149.8 149.8C145.48 154.1 140.57 158.13 135.3 161.14C130.03 164.15 124.06 166.46 118.18 167.85C112.3 169.24 106.02 169.64 100 169.47C93.98 169.31 87.88 168.39 82.09 166.85C76.29 165.32 70.42 163.2 65.22 160.25C60.01 157.3 54.94 153.48 50.85 149.15C46.75 144.82 43.37 139.53 40.66 134.26C37.95 128.99 36.13 123.24 34.59 117.53C33.04 111.82 31.91 105.99 31.38 100C30.84 94.01 30.49 87.7 31.39 81.62C32.28 75.53 33.93 69.04 36.73 63.47C39.54 57.91 43.67 52.52 48.21 48.21C52.76 43.91 58.41 40.37 64 37.64C69.58 34.9 75.72 32.97 81.73 31.8C87.73 30.63 94.02 30.18 100 30.61Z" />
+          <path class="ripple ripple-far" d="M100 1.8C106.36 1.78 112.9 2.57 119.1 3.98C125.29 5.39 131.43 7.62 137.17 10.26C142.92 12.9 148.42 16.22 153.57 19.83C158.71 23.45 163.57 27.55 168.05 31.95C172.53 36.35 176.74 41.14 180.45 46.24C184.17 51.35 187.59 56.84 190.33 62.58C193.08 68.33 195.41 74.49 196.9 80.73C198.39 86.96 199.26 93.57 199.29 100C199.32 106.43 198.54 113.06 197.06 119.31C195.59 125.55 193.26 131.75 190.45 137.47C187.64 143.18 184.08 148.63 180.23 153.61C176.38 158.59 171.96 163.17 167.34 167.34C162.72 171.5 157.71 175.26 152.51 178.58C147.31 181.91 141.81 184.85 136.15 187.27C130.48 189.69 124.55 191.72 118.52 193.13C112.5 194.54 106.23 195.47 100 195.74C93.77 196.01 87.37 195.7 81.15 194.75C74.94 193.79 68.67 192.2 62.71 190.02C56.76 187.84 50.88 185.01 45.43 181.66C39.99 178.32 34.74 174.35 30.05 169.95C25.37 165.54 21 160.55 17.33 155.24C13.66 149.93 10.45 144.08 8.04 138.09C5.63 132.1 3.86 125.67 2.86 119.32C1.86 112.97 1.63 106.36 2.05 100C2.47 93.64 3.69 87.24 5.37 81.18C7.05 75.11 9.42 69.2 12.12 63.6C14.82 58 18.04 52.65 21.56 47.59C25.07 42.52 28.97 37.7 33.22 33.22C37.46 28.74 42.06 24.47 47.03 20.72C51.99 16.97 57.37 13.48 63.02 10.72C68.67 7.95 74.77 5.62 80.93 4.14C87.1 2.65 93.64 1.83 100 1.8Z" />
+          <path class="ripple ripple-near" d="M100 13.8C105.64 13.89 111.29 14.3 116.87 15.21C122.44 16.12 128.07 17.38 133.45 19.26C138.82 21.14 144.19 23.53 149.11 26.5C154.04 29.46 158.77 33.05 162.97 37.03C167.18 41 171.01 45.56 174.34 50.33C177.67 55.1 180.56 60.31 182.93 65.65C185.31 70.99 187.26 76.66 188.57 82.38C189.88 88.11 190.71 94.11 190.79 100C190.88 105.89 190.32 111.97 189.07 117.72C187.82 123.47 185.79 129.2 183.29 134.5C180.79 139.79 177.55 144.84 174.07 149.49C170.58 154.14 166.57 158.43 162.38 162.38C158.19 166.34 153.67 169.98 148.92 173.22C144.17 176.45 139.14 179.44 133.88 181.8C128.63 184.17 123.04 186.18 117.39 187.42C111.74 188.66 105.78 189.31 100 189.23C94.22 189.16 88.3 188.32 82.7 186.97C77.1 185.63 71.59 183.56 66.38 181.18C61.17 178.79 56.16 175.88 51.44 172.68C46.71 169.48 42.18 165.9 38.03 161.97C33.88 158.04 29.92 153.74 26.52 149.09C23.13 144.45 20.06 139.38 17.66 134.11C15.26 128.84 13.39 123.16 12.15 117.47C10.91 111.79 10.31 105.84 10.23 100C10.15 94.16 10.66 88.21 11.67 82.43C12.69 76.65 14.21 70.84 16.31 65.33C18.4 59.82 21.03 54.34 24.24 49.38C27.46 44.42 31.32 39.65 35.59 35.59C39.87 31.53 44.82 27.93 49.91 25.03C54.99 22.13 60.59 19.9 66.11 18.18C71.63 16.45 77.38 15.41 83.03 14.68C88.68 13.95 94.36 13.71 100 13.8Z" />
+          <path class="wave" d="M100 13.8C105.64 13.89 111.29 14.3 116.87 15.21C122.44 16.12 128.07 17.38 133.45 19.26C138.82 21.14 144.19 23.53 149.11 26.5C154.04 29.46 158.77 33.05 162.97 37.03C167.18 41 171.01 45.56 174.34 50.33C177.67 55.1 180.56 60.31 182.93 65.65C185.31 70.99 187.26 76.66 188.57 82.38C189.88 88.11 190.71 94.11 190.79 100C190.88 105.89 190.32 111.97 189.07 117.72C187.82 123.47 185.79 129.2 183.29 134.5C180.79 139.79 177.55 144.84 174.07 149.49C170.58 154.14 166.57 158.43 162.38 162.38C158.19 166.34 153.67 169.98 148.92 173.22C144.17 176.45 139.14 179.44 133.88 181.8C128.63 184.17 123.04 186.18 117.39 187.42C111.74 188.66 105.78 189.31 100 189.23C94.22 189.16 88.3 188.32 82.7 186.97C77.1 185.63 71.59 183.56 66.38 181.18C61.17 178.79 56.16 175.88 51.44 172.68C46.71 169.48 42.18 165.9 38.03 161.97C33.88 158.04 29.92 153.74 26.52 149.09C23.13 144.45 20.06 139.38 17.66 134.11C15.26 128.84 13.39 123.16 12.15 117.47C10.91 111.79 10.31 105.84 10.23 100C10.15 94.16 10.66 88.21 11.67 82.43C12.69 76.65 14.21 70.84 16.31 65.33C18.4 59.82 21.03 54.34 24.24 49.38C27.46 44.42 31.32 39.65 35.59 35.59C39.87 31.53 44.82 27.93 49.91 25.03C54.99 22.13 60.59 19.9 66.11 18.18C71.63 16.45 77.38 15.41 83.03 14.68C88.68 13.95 94.36 13.71 100 13.8Z" />
+          <path class="ring-track" d="M100 19.82C105.21 19.72 110.57 20.1 115.7 21.09C120.82 22.08 125.97 23.68 130.74 25.78C135.52 27.87 140.12 30.61 144.34 33.65C148.55 36.68 152.45 40.25 156.02 43.98C159.59 47.72 162.84 51.8 165.77 56.06C168.69 60.31 171.37 64.82 173.58 69.52C175.79 74.23 177.74 79.2 179.03 84.28C180.33 89.36 181.2 94.73 181.35 100C181.5 105.27 181.01 110.73 179.93 115.9C178.84 121.06 177.03 126.22 174.83 130.99C172.62 135.77 169.79 140.35 166.7 144.57C163.61 148.78 160.06 152.72 156.29 156.29C152.51 159.85 148.39 163.13 144.06 165.94C139.73 168.75 135.07 171.22 130.3 173.15C125.52 175.07 120.46 176.54 115.41 177.48C110.36 178.42 105.13 178.82 100 178.79C94.87 178.76 89.69 178.21 84.62 177.3C79.56 176.39 74.51 175.06 69.63 173.32C64.75 171.57 59.88 169.45 55.35 166.82C50.82 164.19 46.36 161.1 42.45 157.55C38.55 153.99 34.9 149.87 31.94 145.48C28.98 141.09 26.52 136.16 24.69 131.2C22.85 126.24 21.67 120.93 20.94 115.73C20.21 110.53 20.09 105.2 20.31 100C20.54 94.8 21.22 89.6 22.29 84.54C23.36 79.48 24.81 74.44 26.72 69.65C28.64 64.85 30.99 60.11 33.8 55.77C36.61 51.42 39.93 47.26 43.58 43.58C47.23 39.9 51.38 36.56 55.7 33.7C60.02 30.83 64.72 28.39 69.51 26.4C74.3 24.4 79.35 22.81 84.43 21.72C89.51 20.62 94.79 19.93 100 19.82Z" />
+          <path class="ring-bar" pathLength="565.49" d="M100 19.82C105.21 19.72 110.57 20.1 115.7 21.09C120.82 22.08 125.97 23.68 130.74 25.78C135.52 27.87 140.12 30.61 144.34 33.65C148.55 36.68 152.45 40.25 156.02 43.98C159.59 47.72 162.84 51.8 165.77 56.06C168.69 60.31 171.37 64.82 173.58 69.52C175.79 74.23 177.74 79.2 179.03 84.28C180.33 89.36 181.2 94.73 181.35 100C181.5 105.27 181.01 110.73 179.93 115.9C178.84 121.06 177.03 126.22 174.83 130.99C172.62 135.77 169.79 140.35 166.7 144.57C163.61 148.78 160.06 152.72 156.29 156.29C152.51 159.85 148.39 163.13 144.06 165.94C139.73 168.75 135.07 171.22 130.3 173.15C125.52 175.07 120.46 176.54 115.41 177.48C110.36 178.42 105.13 178.82 100 178.79C94.87 178.76 89.69 178.21 84.62 177.3C79.56 176.39 74.51 175.06 69.63 173.32C64.75 171.57 59.88 169.45 55.35 166.82C50.82 164.19 46.36 161.1 42.45 157.55C38.55 153.99 34.9 149.87 31.94 145.48C28.98 141.09 26.52 136.16 24.69 131.2C22.85 126.24 21.67 120.93 20.94 115.73C20.21 110.53 20.09 105.2 20.31 100C20.54 94.8 21.22 89.6 22.29 84.54C23.36 79.48 24.81 74.44 26.72 69.65C28.64 64.85 30.99 60.11 33.8 55.77C36.61 51.42 39.93 47.26 43.58 43.58C47.23 39.9 51.38 36.56 55.7 33.7C60.02 30.83 64.72 28.39 69.51 26.4C74.3 24.4 79.35 22.81 84.43 21.72C89.51 20.62 94.79 19.93 100 19.82Z" />
+          <path class="ring-bar ring-bar-soft" pathLength="565.49" d="M100 18.32C105.3 18.61 110.63 19.61 115.73 20.91C120.83 22.22 125.82 24.02 130.6 26.13C135.37 28.25 140.02 30.74 144.36 33.61C148.7 36.48 152.88 39.75 156.63 43.37C160.39 46.98 163.87 51.03 166.89 55.3C169.91 59.58 172.57 64.24 174.74 69.04C176.91 73.84 178.7 78.95 179.9 84.11C181.09 89.27 181.85 94.69 181.91 100C181.98 105.31 181.44 110.79 180.29 115.97C179.15 121.15 177.28 126.3 175.05 131.09C172.82 135.88 169.96 140.44 166.89 144.7C163.83 148.96 160.36 152.96 156.65 156.65C152.95 160.35 148.96 163.85 144.68 166.86C140.4 169.88 135.78 172.65 130.97 174.76C126.16 176.87 120.98 178.52 115.82 179.52C110.66 180.53 105.25 180.9 100 180.81C94.75 180.72 89.43 180.03 84.29 178.97C79.15 177.92 74.03 176.42 69.14 174.49C64.25 172.57 59.41 170.24 54.95 167.42C50.49 164.61 46.17 161.31 42.38 157.62C38.59 153.93 35.13 149.71 32.22 145.29C29.31 140.87 26.85 136.02 24.9 131.11C22.95 126.19 21.47 120.99 20.52 115.81C19.57 110.63 19.09 105.25 19.18 100C19.28 94.75 19.93 89.4 21.08 84.3C22.22 79.2 23.99 74.15 26.08 69.38C28.17 64.61 30.78 60.02 33.64 55.66C36.5 51.3 39.7 47.11 43.23 43.23C46.76 39.35 50.61 35.59 54.82 32.38C59.03 29.18 63.67 26.2 68.52 24C73.37 21.79 78.67 20.12 83.92 19.17C89.17 18.22 94.7 18.03 100 18.32Z" />
+        </svg>
       <div class="ring-center">
         <span class="clock" id="focus-clock">25:00</span>
         <span class="ring-sub" id="focus-sub">Ready when you are</span>
       </div>
       <div class="check" aria-hidden="true">
-        <svg viewBox="0 0 64 64"><path d="M18 33 l9 9 l19 -20" /></svg>
+        <svg viewBox="0 0 64 64"><path d="M18 33.5c3 2.6 6 5.6 8.6 8.6 5-7.4 11.6-14.6 19-20.4" /></svg>
       </div>
       <span class="burst" aria-hidden="true"></span>
     </div>
     <div class="controls">
-      <button type="button" class="btn primary" id="focus-primary">Start</button>
-      <button type="button" class="btn" id="focus-skip">Skip</button>
-      <button type="button" class="btn" id="focus-exit">Exit focus mode</button>
+      <button type="button" class="btn primary" id="focus-primary"><svg class="ico ico-play" aria-hidden="true"><use href="#i-play" /></svg><svg class="ico ico-pause" aria-hidden="true"><use href="#i-pause" /></svg><span class="lbl">Start</span></button>
+      <button type="button" class="btn" id="focus-skip"><svg class="ico" aria-hidden="true"><use href="#i-skip" /></svg><span>Skip</span></button>
+      <button type="button" class="btn" id="focus-exit"><svg class="ico" aria-hidden="true"><use href="#i-exit" /></svg><span>Exit focus mode</span></button>
     </div>
   </section>
 
@@ -182,7 +218,7 @@
       <fieldset class="fields danger">
         <legend>Data</legend>
         <p class="muted small">Tasks, sessions and settings are stored only in this browser.</p>
-        <button type="button" class="btn danger-btn" id="set-erase">Erase all data</button>
+        <button type="button" class="btn danger-btn" id="set-erase"><svg class="ico" aria-hidden="true"><use href="#i-delete" /></svg><span>Erase all data</span></button>
       </fieldset>
       <div class="dialog-actions">
         <button type="button" class="btn ghost" id="set-cancel">Cancel</button>

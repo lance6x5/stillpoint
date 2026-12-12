@@ -35,6 +35,18 @@ test("the offline shell lists every first-party module and stylesheet", () => {
   for (const f of files) assert.ok(sw.includes(`"./${f}"`), `sw.js is missing ./${f}`);
 });
 
+test("the offline shell lists every vendored font, and the stylesheet uses each one", () => {
+  const sw = read("sw.js");
+  const css = read("styles/app.css");
+  const fonts = walk("fonts").filter((f) => f.endsWith(".woff2"));
+  assert.ok(fonts.length > 0, "fonts/ has woff2 files");
+  for (const f of fonts) {
+    assert.ok(sw.includes(`"./${f}"`), `sw.js is missing ./${f}`);
+    assert.ok(css.includes(`url("../${f}")`), `app.css has no @font-face for ${f}`);
+    assert.ok(read("THIRD-PARTY-NOTICES.md").includes(f.split("/").pop() ?? f), `THIRD-PARTY-NOTICES.md doesn't list ${f}`);
+  }
+});
+
 test("the offline shell lists the page and manifest", () => {
   const sw = read("sw.js");
   for (const f of ["./index.html", "./manifest.webmanifest", "./icon.svg"]) assert.ok(sw.includes(`"${f}"`), f);
@@ -123,10 +135,16 @@ test("text and phase colours meet WCAG AA (4.5:1) in the dark theme", () => {
 });
 
 test("the focus overlay (always dark) keeps its text readable", () => {
+  const v = themeVars(".focus");
   for (const [text, bg] of [
-    ["#f2f0ff", "#0a0917"],
-    ["#cfcbf0", "#0a0917"],
-    ["#120f2a", "#a79cff"],
+    [v.ink, v.bg],
+    [v.muted, v.bg],
+    [v.ink, v["surface-2"]],
+    [v.muted, v["surface-2"]],
+    [v["on-brand"], v.brand],
+    [v.work, v.bg],
+    [v.break, v.bg],
+    [v.long, v.bg],
   ]) {
     assert.ok(contrast(text, bg) >= 4.5, `${text} on ${bg} is ${contrast(text, bg).toFixed(2)}`);
   }

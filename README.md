@@ -37,4 +37,4 @@ node scripts/test-browser.mjs     browser tests (needs Chrome or Edge; set CHROM
 
 The browser tests serve the app at the root and under `/stillpoint/`, drive it with real key, mouse and typing events, and fail on any console error, HTTP error, failed request, or request to another origin. The app exposes a clock hook only with `?debug=1`, which the tests use to finish a session without waiting 25 minutes.
 
-Layout: `src/core/` holds the pure logic (timer state machine, tasks, stats, storage migrations) and `src/app/` the DOM code. `sw.js` caches the app shell; bump its `VERSION` together with `package.json` when the app changes.
+Layout: `src/core/` holds the pure logic (timer state machine, tasks, stats, storage migrations) and `src/app/` the DOM code. `fonts/` holds the Lora and Raleway WOFF2 files (SIL Open Font License, listed with their SHA-256 in THIRD-PARTY-NOTICES.md). `sw.js` caches the app shell and the fonts; bump its `VERSION` together with `package.json` when the app changes.

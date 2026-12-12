@@ -3,7 +3,7 @@
 // Rendering for the task list, the stats card, and the session log.
 import { dropIndex } from "../core/tasks.js";
 import { focusTime } from "../core/format.js";
-import { $, countUp, el, flipList, stagger } from "./dom.js";
+import { $, countUp, el, flipList, icon, stagger } from "./dom.js";
 
 /** @typedef {import("../core/tasks.js").Task} Task */
 /** @typedef {import("../core/stats.js").Summary} Summary */
@@ -79,8 +79,7 @@ function taskRow(task, index, total, view) {
     "data-action": "grip",
     "aria-label": `Drag ${task.title} to reorder, or use the arrow keys`,
     title: "Drag to reorder",
-    text: "⠿",
-  });
+  }, [icon("grip")]);
   grip.addEventListener("pointerdown", (e) => startDrag(e, grip, li, h.onDrop));
   grip.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
@@ -117,13 +116,12 @@ function taskRow(task, index, total, view) {
   const actions = el("div", { class: "task-actions" });
   const pick = el("button", {
     type: "button",
-    class: "btn mini",
+    class: "btn mini pick",
     "data-action": "pick",
     "aria-pressed": selected ? "true" : "false",
     "aria-label": selected ? `${task.title} is selected for the next session` : `Work on ${task.title}`,
-    text: selected ? "✓ Selected" : "Select",
     disabled: view.lockedToTask && !selected ? true : undefined,
-  });
+  }, [selected ? icon("check") : null, selected ? "Selected" : "Select"]);
   pick.addEventListener("click", () => h.onSelect(task.id));
 
   const estimate = /** @type {HTMLInputElement} */ (
@@ -141,21 +139,21 @@ function taskRow(task, index, total, view) {
   estimate.value = String(task.estimate);
   estimate.addEventListener("change", () => h.onEstimate(task.id, Number(estimate.value)));
 
-  const rename = el("button", { type: "button", class: "btn mini", "data-action": "rename", "aria-label": `Rename ${task.title}`, text: "Rename" });
+  const rename = el("button", { type: "button", class: "btn mini", "data-action": "rename", "aria-label": `Rename ${task.title}`, title: "Rename" }, [icon("rename")]);
   rename.addEventListener("click", () => {
     editingId = task.id;
     view.refocus = null;
     view.rerender();
   });
 
-  const up = el("button", { type: "button", class: "btn mini", "data-action": "up", "aria-label": `Move ${task.title} up`, text: "↑" });
+  const up = el("button", { type: "button", class: "btn mini", "data-action": "up", "aria-label": `Move ${task.title} up`, title: "Move up" }, [icon("up")]);
   up.toggleAttribute("disabled", index === 0);
   up.addEventListener("click", () => h.onMove(task.id, -1));
-  const down = el("button", { type: "button", class: "btn mini", "data-action": "down", "aria-label": `Move ${task.title} down`, text: "↓" });
+  const down = el("button", { type: "button", class: "btn mini", "data-action": "down", "aria-label": `Move ${task.title} down`, title: "Move down" }, [icon("down")]);
   down.toggleAttribute("disabled", index === total - 1);
   down.addEventListener("click", () => h.onMove(task.id, 1));
 
-  const remove = el("button", { type: "button", class: "btn mini", "data-action": "remove", "aria-label": `Delete ${task.title}`, text: "Delete" });
+  const remove = el("button", { type: "button", class: "btn mini danger", "data-action": "remove", "aria-label": `Delete ${task.title}`, title: "Delete" }, [icon("delete")]);
   remove.addEventListener("click", () => h.onRemove(task.id));
 
   actions.append(pick, estimate, rename, up, down, remove);

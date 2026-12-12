@@ -1,13 +1,7 @@
 <!-- Stillpoint · © 2026 Silverlight DevTech. All rights reserved. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c6cff" />
-      <stop offset="1" stop-color="#2dd4bf" />
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)" />
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="30" />
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-dasharray="700 942" transform="rotate(-90 256 256)" />
-  <circle cx="256" cy="256" r="44" fill="#ffffff" />
+  <rect width="512" height="512" rx="128" fill="#f2eee3" />
+  <path d="M66 274c-5-97 79-187 187-192 110-5 197 74 192 177-4 101-88 182-194 182-100 0-180-72-185-167z" fill="none" stroke="#7d9a73" stroke-width="14" stroke-linecap="round" stroke-dasharray="330 26 180 30" />
+  <path d="M132 264c-3-64 54-118 123-120 70-3 126 46 123 112-3 64-57 116-125 116-64 0-118-46-121-108z" fill="none" stroke="#46633f" stroke-width="26" stroke-linecap="round" />
+  <path d="M202 259c0-31 26-53 57-53 30 0 52 21 52 49 0 31-25 54-56 54-30 0-53-21-53-50z" fill="#9c4f2b" />
 </svg>

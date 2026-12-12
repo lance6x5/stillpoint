@@ -186,6 +186,7 @@ function renderTimer() {
   const elapsed = total > 0 ? 1 - remaining / total : 0;
   const phase = timer.phase === "work" ? "work" : timer.long ? "long" : "break";
   document.documentElement.dataset.phase = phase;
+  document.documentElement.dataset.status = timer.status;
 
   const phaseName = phase === "work" ? "Focus" : phase === "long" ? "Long break" : "Short break";
   const task = timer.taskId ? data.tasks.find((x) => x.id === timer.taskId) : undefined;
@@ -207,12 +208,12 @@ function renderTimer() {
   $("#phase-label").textContent = phaseName;
   $("#clock").textContent = clock;
   $("#ring-sub").textContent = sub;
-  $("#btn-primary").textContent = primary;
+  $("#btn-primary .lbl").textContent = primary;
   $("#focus-phase").textContent = phaseName;
   $("#focus-clock").textContent = clock;
   $("#focus-sub").textContent = sub;
-  $("#focus-primary").textContent = primary;
-  for (const bar of document.querySelectorAll(".ring-bar")) drawRing(/** @type {SVGCircleElement} */ (bar), elapsed);
+  $("#focus-primary .lbl").textContent = primary;
+  for (const bar of document.querySelectorAll(".ring-bar")) drawRing(/** @type {SVGGeometryElement} */ (bar), elapsed);
 
   document.title = timer.status === "running" ? `${clock} · Stillpoint` : "Stillpoint";
   $("#btn-primary").setAttribute("aria-pressed", String(timer.status === "running"));
@@ -329,7 +330,7 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const button = $("#theme");
   const dark = theme === "dark";
-  button.textContent = dark ? "Light mode" : "Dark mode";
+  $(".lbl", button).textContent = dark ? "Light mode" : "Dark mode";
   button.setAttribute("aria-pressed", String(dark));
 }
 

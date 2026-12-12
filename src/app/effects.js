@@ -81,22 +81,19 @@ export function notifyIfHidden(title, body) {
 }
 
 /**
- * Sparks fly out from the ring centre. Skipped under reduced motion.
+ * Ripples spread out from the ring, like a stone dropped in still water.
+ * Skipped under reduced motion.
  * @param {HTMLElement} origin
  * @param {number} [count]
  */
-export function burst(origin, count = 16) {
+export function burst(origin, count = 3) {
   if (reducedMotion()) return;
   for (let i = 0; i < count; i++) {
-    const spark = document.createElement("span");
-    spark.className = "spark";
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-    const dist = 110 + Math.random() * 90;
-    spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-    spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
-    spark.style.animationDelay = `${Math.random() * 0.12}s`;
-    origin.append(spark);
-    setTimeout(() => spark.remove(), 1200);
+    const ripple = document.createElement("span");
+    ripple.className = "ripple-out";
+    ripple.style.animationDelay = `${i * 0.28}s`;
+    origin.append(ripple);
+    setTimeout(() => ripple.remove(), 2600);
   }
 }
 
@@ -109,12 +106,12 @@ export function showCheck(check) {
   setTimeout(() => check.classList.remove("show"), 1700);
 }
 
-/** Circumference of the ring (radius 90 in a 200 viewBox). */
+/** Dash length of the ring. Each ring path sets pathLength to this, so its hand-drawn shape doesn't matter. */
 export const RING_CIRCUMFERENCE = 2 * Math.PI * 90;
 
 /**
  * Draws the ring for a timer. `elapsed` is 0 at the start of a phase and 1 at its end.
- * @param {SVGCircleElement} bar
+ * @param {SVGGeometryElement} bar
  * @param {number} elapsed
  */
 export function drawRing(bar, elapsed) {

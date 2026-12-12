@@ -23,6 +23,7 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".md": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2",
 };
 
 /**

@@ -40,6 +40,24 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * An icon from the sprite in index.html (symbol id "i-<name>"). Decorative:
+ * the button around it carries the name.
+ * @param {string} name
+ * @returns {SVGSVGElement}
+ */
+export function icon(name) {
+  const svg = /** @type {SVGSVGElement} */ (document.createElementNS(SVG_NS, "svg"));
+  svg.setAttribute("class", "ico");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG_NS, "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
 /**
  * Stagger entrance animations: each node gets --i = its position.
  * @param {Iterable<HTMLElement>} nodes
